@@ -10,6 +10,7 @@ const writing = defineCollection({
     kind: z.enum(kinds),
     title: z.string(),
     date: z.coerce.date(),
+    time: z.string().regex(/^\d{2}:\d{2}$/).optional(), // 한국 시간
   }),
 });
 

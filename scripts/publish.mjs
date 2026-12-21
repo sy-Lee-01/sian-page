@@ -80,8 +80,11 @@ for (const file of docFiles) {
   if (!sections[kind]) fail(name, `kind "${kind}"는 없는 섹션입니다 (가능: ${Object.keys(sections).join(', ')})`);
   if (typeof slug !== 'string' || !SLUG.test(slug)) fail(name, `slug "${slug ?? ''}"는 소문자·숫자·하이픈만 쓸 수 있습니다`);
   if (typeof title !== 'string' || !title.trim()) fail(name, 'title이 비어 있습니다');
-  if (!date || isNaN(new Date(date))) fail(name, `date "${date ?? ''}"를 날짜로 읽을 수 없습니다`);
-  docs.push({ file, name, kind, slug, title, date: String(date instanceof Date ? date.toISOString().slice(0, 10) : date), body });
+  // date는 2026-12-21 또는 2026-12-21T16:40 (시각은 한국 시간, 있으면 사이트에도 보인다)
+  const ds = date instanceof Date ? date.toISOString().slice(0, 10) : String(date ?? '');
+  const dm = ds.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?$/);
+  if (!dm || isNaN(new Date(dm[1]))) fail(name, `date "${ds}"를 날짜로 읽을 수 없습니다 (예: 2026-12-21 또는 2026-12-21T16:40)`);
+  docs.push({ file, name, kind, slug, title, date: dm?.[1], time: dm?.[2], body });
 }
 
 const seen = new Map();
@@ -135,7 +138,7 @@ function transform(body, from, up, imgDir) {
 
 const writingOut = new Map();
 for (const d of docs) {
-  const fm = toYaml({ kind: d.kind, title: d.title, date: d.date }).trim();
+  const fm = toYaml({ kind: d.kind, title: d.title, date: d.date, ...(d.time && { time: d.time }) }).trim();
   writingOut.set(`${d.slug}.md`, `---\n${fm}\n---\n${transform(d.body, d.name, '../../', '../media/')}`);
 }
 
