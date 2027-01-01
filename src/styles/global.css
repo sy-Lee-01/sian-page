@@ -61,6 +61,13 @@ article time { display: block; margin: -1rem 0 2rem; }
 /* 프로젝트 상세: 제목 아래 소제목과 기간을 붙여 두고 본문과 띄움 */
 article .project-subtitle { margin-top: -1.25rem; }
 article > .period { margin-bottom: 2rem; }
+/* 본문 이미지: 본문 폭에 맞춤. 프로젝트의 포트폴리오 쪽은 읽기 폭 대신 전체 폭을 쓰고, 누르면 원본이 열림 */
+article img { display: block; width: 100%; height: auto; }
+article iframe.youtube { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; margin: 1em 0; }
+/* 프로젝트 썸네일: 그림의 윗부분만 보인다. 홈 카드(.project-image)만 흑백, Projects 목록과 페이지 안은 컬러 */
+.project-image img, .project-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.project-image img { filter: grayscale(1); }
+article.project:has(img) { max-width: none; }
 
 .records, .writing-list { list-style: none; padding: 0; margin: 0; }
 .records li { margin-bottom: 1.25rem; }
@@ -99,7 +106,7 @@ article > .period { margin-bottom: 2rem; }
 }
 .project-cards a { display: flex; flex-direction: column; flex: 1; min-height: 0; color: inherit; text-decoration: none; }
 /* 그림 높이는 고정(112px, 처음 80px의 1.4배), 제목 줄 수가 달라도 그림 크기는 같게. 그림은 연한 회색, 글은 흰 배경 */
-.project-image { flex: 0 0 112px; background: var(--surface-alt); border-bottom: 1px solid var(--line); }
+.project-image { flex: 0 0 112px; min-height: 0; overflow: hidden; background: var(--surface-alt); border-bottom: 1px solid var(--line); }
 .project-copy { flex: 1; display: flex; flex-direction: column; padding: 10px 12px; background: var(--bg); transition: background-color 0.2s ease; }
 /* 카드에 마우스를 올리면 배경이 살짝 진해짐 */
 .project-image { transition: background-color 0.2s ease; }

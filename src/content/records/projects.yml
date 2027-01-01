@@ -1,5 +1,5 @@
 - id: proj-001
-  period: 2026.09–2026.11
+  period: 2026.09–2026.11 & ongoing startup
   text: "MoonLiver: 3D Surgical Planning Solution"
 - id: proj-002
   period: "2025.07"
@@ -8,5 +8,8 @@
   period: 2025.03–2025.06
   text: "Designing Empathy for Collaboration: UNIST AIXD 2025"
 - id: proj-004
+  period: 2025.03–2025.06
+  text: "Lufty: A Moment Where Stillness Flows: UNIST Ambient 2025"
+- id: proj-005
   period: 2023.11–2024.11
   text: "DepThink: Thinking in 3D Space with Apple Vision Pro"

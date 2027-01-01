@@ -10,16 +10,20 @@ export async function getProjects() {
   const records = (await getCollection('projects')).sort((x, y) => x.id.localeCompare(y.id));
   const notes = await getCollection('writing', (e) => e.data.kind === 'project');
   return records.map(({ data }) => {
-    // 'MoonLiver: 3D Surgical Planning Solution' → 제목 MoonLiver, 소제목 뒤쪽
-    const [title, ...rest] = data.text.split(': ');
+    // 마지막 ': ' 앞이 제목, 뒤가 소제목. 'MoonLiver: 3D Surgical Planning Solution' → MoonLiver / 3D Surgical Planning Solution
+    const parts = data.text.split(': ');
+    const subtitle = parts.length > 1 ? parts.pop()! : '';
+    const title = parts.join(': ');
     const slug = projectSlug(title);
+    const note = notes.find((n) => n.id === slug);
     return {
       title,
-      subtitle: rest.join(': '),
+      subtitle,
       period: data.period,
       slug,
       href: url(`/projects/${slug}/`),
-      note: notes.find((n) => n.id === slug),
+      note,
+      thumbnail: note?.data.thumbnail,
     };
   });
 }

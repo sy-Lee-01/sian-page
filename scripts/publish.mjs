@@ -76,7 +76,7 @@ for (const file of docFiles) {
   const { data, body } = readNote(file);
   if (data.publish !== true) continue; // 허용 목록: 명시적으로 true인 것만
   const name = rel(file);
-  const { kind, slug, title, date } = data;
+  const { kind, slug, title, date, thumbnail } = data;
   if (!sections[kind]) fail(name, `kind "${kind}"는 없는 섹션입니다 (가능: ${Object.keys(sections).join(', ')})`);
   if (typeof slug !== 'string' || !SLUG.test(slug)) fail(name, `slug "${slug ?? ''}"는 소문자·숫자·하이픈만 쓸 수 있습니다`);
   if (typeof title !== 'string' || !title.trim()) fail(name, 'title이 비어 있습니다');
@@ -84,7 +84,7 @@ for (const file of docFiles) {
   const ds = date instanceof Date ? date.toISOString().slice(0, 10) : String(date ?? '');
   const dm = ds.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?$/);
   if (!dm || isNaN(new Date(dm[1]))) fail(name, `date "${ds}"를 날짜로 읽을 수 없습니다 (예: 2026-12-21 또는 2026-12-21T16:40)`);
-  docs.push({ file, name, kind, slug, title, date: dm?.[1], time: dm?.[2], body });
+  docs.push({ file, name, kind, slug, title, date: dm?.[1], time: dm?.[2], thumbnail, body });
 }
 
 const seen = new Map();
@@ -123,6 +123,11 @@ function transform(body, from, up, imgDir) {
     if (IMAGE.test(target.split('|')[0].trim())) return `![](${useImage(target, from, imgDir)})`;
     return ''; // 노트 임베드는 공개하지 않음
   });
+  // ![제목](https://youtu.be/ID) 는 바로 재생되는 유튜브 플레이어로 (Obsidian에서도 같은 문법으로 재생된다)
+  text = text.replace(
+    /!\[([^\]]*)\]\(https:\/\/(?:youtu\.be\/|www\.youtube\.com\/watch\?v=)([\w-]{11})\)/g,
+    (_, alt, id) => `<iframe class="youtube" src="https://www.youtube-nocookie.com/embed/${id}" title="${(alt || 'YouTube video').replace(/"/g, '&quot;')}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`,
+  );
   // ![alt](assets/x.png) 형태의 마크다운 이미지
   text = text.replace(/!\[([^\]]*)\]\((?!https?:)([^)]+)\)/g, (_, alt, target) => `![${alt}](${useImage(target, from, imgDir)})`);
   // [[노트]], [[노트|별칭]], [[노트#제목]]
@@ -138,7 +143,9 @@ function transform(body, from, up, imgDir) {
 
 const writingOut = new Map();
 for (const d of docs) {
-  const fm = toYaml({ kind: d.kind, title: d.title, date: d.date, ...(d.time && { time: d.time }) }).trim();
+  // thumbnail: 프로젝트 목록과 홈 카드에 쓰는 그림 (위쪽부터 잘라 보인다)
+  const thumbnail = d.thumbnail && useImage(d.thumbnail, d.name, '../media/');
+  const fm = toYaml({ kind: d.kind, title: d.title, date: d.date, ...(d.time && { time: d.time }), ...(thumbnail && { thumbnail }) }).trim();
   writingOut.set(`${d.slug}.md`, `---\n${fm}\n---\n${transform(d.body, d.name, '../../', '../media/')}`);
 }
 
@@ -225,8 +232,8 @@ for (const { line, at } of readRecord('projects', 'projects')) {
   projects.push({ id: recordId('proj', projects.length + 1), ...entry });
 }
 
-// 카드 제목('MoonLiver: ...'의 앞쪽) → slug. src/lib/projects.ts와 같은 규칙
-const projectSlug = (text) => text.split(': ')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// 카드 제목(마지막 ': ' 앞쪽) → slug. src/lib/projects.ts와 같은 규칙
+const projectSlug = (text) => text.replace(/: (?:(?!: ).)*$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const cardSlugs = projects.map((p) => projectSlug(p.text));
 for (const d of docs.filter((d) => d.kind === 'project')) {
   if (!cardSlugs.includes(d.slug)) fail(d.name, `slug "${d.slug}"인 프로젝트 카드가 없습니다 (가능: ${cardSlugs.join(', ')})`);

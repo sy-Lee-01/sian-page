@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { getProjects } from '../lib/projects';
 import { url } from '../lib/url';
 
@@ -12,7 +13,7 @@ const projects = await getProjects();
       {projects.map((p) => (
         <li>
           <a href={p.href}>
-            <div class="project-image" aria-hidden="true"></div>
+            <div class="project-image" aria-hidden="true">{p.thumbnail && <Image src={p.thumbnail} alt="" width={720} />}</div>
             <div class="project-copy">
               <span class="project-title">{p.title}</span>
               {p.subtitle && <span class="project-subtitle">{p.subtitle}</span>}

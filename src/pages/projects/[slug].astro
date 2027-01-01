@@ -12,10 +12,21 @@ const { project } = Astro.props;
 const Content = project.note ? (await render(project.note)).Content : null;
 ---
 <Base lang="en" title={project.title}>
-  <article>
+  <article class="project">
     <h1>{project.title}</h1>
     {project.subtitle && <span class="project-subtitle">{project.subtitle}</span>}
     <span class="period">{project.period}</span>
     {Content && <Content />}
   </article>
 </Base>
+<script>
+  // 포트폴리오 쪽(SVG)을 누르면 새 탭에서 원본 크기로 연다
+  document.querySelectorAll<HTMLImageElement>('article.project img').forEach((img) => {
+    const a = document.createElement('a');
+    a.href = img.src;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    img.replaceWith(a);
+    a.append(img);
+  });
+</script>

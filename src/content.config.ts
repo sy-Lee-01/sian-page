@@ -6,11 +6,12 @@ import { kinds } from './site.config';
 // 문서: 볼트의 글 노트 (한국어)
 const writing = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/writing' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     kind: z.enum(kinds),
     title: z.string(),
     date: z.coerce.date(),
     time: z.string().regex(/^\d{2}:\d{2}$/).optional(), // 한국 시간
+    thumbnail: image().optional(),
   }),
 });
 
