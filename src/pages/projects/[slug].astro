@@ -1,14 +1,16 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import PostNav from '../../components/PostNav.astro';
 import { getProjects } from '../../lib/projects';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
-  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+  // 프로젝트는 Projects 목록 순서대로: 다음 = 목록에서 아래
+  return projects.map((project, i) => ({ params: { slug: project.slug }, props: { project, prev: projects[i - 1], next: projects[i + 1] } }));
 }
 
-const { project } = Astro.props;
+const { project, prev, next } = Astro.props;
 const Content = project.note ? (await render(project.note)).Content : null;
 ---
 <Base lang="en" title={project.title}>
@@ -17,6 +19,7 @@ const Content = project.note ? (await render(project.note)).Content : null;
     {project.subtitle && <span class="project-subtitle">{project.subtitle}</span>}
     <span class="period">{project.period}</span>
     {Content && <Content />}
+    <PostNav prev={prev} next={next} />
   </article>
 </Base>
 <script>

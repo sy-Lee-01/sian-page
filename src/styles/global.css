@@ -18,7 +18,8 @@
 @media (prefers-color-scheme: dark) {
   :root { --text: #e8e8e8; --muted: #9a9a9a; --bg: #161616; --line: #3a3c42; --placeholder: #2c2c30; --surface-alt: #1f1f22; --card-hover: #26262a; --link: #e8e8e8; --section-title: #6e7076; --doodle: #45474d; }
 }
-html[lang="ko"] { word-break: keep-all; }
+/* 사이트 화면 언어는 영어, 글 본문과 제목은 한국어일 수 있어 줄바꿈은 낱말 단위로 */
+html { word-break: keep-all; }
 
 body { max-width: var(--measure); margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 /* 글씨 크기: 신동훈님 페이지(donghoon.io) 값 참고. 본문 .85rem, 메뉴 .9rem, 섹션 제목 .8rem */
@@ -76,7 +77,19 @@ article.project:has(img) { max-width: none; }
 .records.boxes li { border: 1px solid var(--line); padding: 0.75rem 1rem; }
 .venue { margin-left: 0.5rem; }
 .writing-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; }
+.writing-list time { flex-shrink: 0; white-space: nowrap; }
 .empty { color: var(--muted); }
+
+/* 글 아래 이전 글, 다음 글: rauno.me 글 아래쪽 참고. 구분선 아래 왼쪽은 이전, 오른쪽은 다음. 화살표는 CV 링크처럼 마우스를 올리면 조금 움직임 */
+.post-nav { display: flex; gap: 2rem; margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.post-nav a { max-width: calc(50% - 1rem); text-decoration: none; }
+.post-nav .next { margin-left: auto; text-align: right; }
+.post-nav .dir { display: block; color: var(--muted); font-size: 0.75rem; }
+.post-nav .post-title { display: block; line-height: 1.5; }
+.post-nav .arrow { display: inline-block; transition: transform 0.2s ease; }
+.post-nav .next:hover .arrow, .post-nav .next:focus-visible .arrow { transform: translateX(3px); }
+.post-nav .prev:hover .arrow, .post-nav .prev:focus-visible .arrow { transform: translateX(-3px); }
+.post-nav a:hover .post-title, .post-nav a:focus-visible .post-title { text-decoration: underline; }
 
 .site-footer { display: flex; gap: 1rem; margin-top: 4rem; font-size: 0.9rem; }
 .site-footer a { color: var(--muted); }

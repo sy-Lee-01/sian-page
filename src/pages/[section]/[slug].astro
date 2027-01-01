@@ -1,24 +1,28 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { sections } from '../../site.config';
-import { formatDate } from '../../lib/writing';
+import PostNav from '../../components/PostNav.astro';
+import { sections, kinds } from '../../site.config';
+import { formatDate, getWriting, writingUrl } from '../../lib/writing';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('writing', (e) => e.data.kind !== 'project');
-  return entries.map((entry) => ({
+  const lists = await Promise.all(kinds.filter((kind) => kind !== 'project').map((kind) => getWriting(kind)));
+  const link = (e?: (typeof lists)[number][number]) => e && { title: e.data.title, href: writingUrl(e.data.kind, e.id) };
+  // 목록은 최신순: 이전 글 = 더 먼저 쓴 글(목록에서 아래), 다음 글 = 더 나중에 쓴 글(위). 같은 종류 안에서만 넘긴다
+  return lists.flatMap((list) => list.map((entry, i) => ({
     params: { section: sections[entry.data.kind].path, slug: entry.id },
-    props: { entry },
-  }));
+    props: { entry, prev: link(list[i + 1]), next: link(list[i - 1]) },
+  })));
 }
 
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
 ---
-<Base lang="ko" title={entry.data.title}>
-  <article>
+<Base lang="en" title={entry.data.title}>
+  <article lang="ko">
     <h1>{entry.data.title}</h1>
-    <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date, 'ko', entry.data.time)}</time>
+    <time lang="en" datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date, entry.data.time)}</time>
     <Content />
+    <PostNav prev={prev} next={next} />
   </article>
 </Base>

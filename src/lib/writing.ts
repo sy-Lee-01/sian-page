@@ -13,12 +13,12 @@ export function writingUrl(kind: Kind, id: string) {
   return url(`/${sections[kind].path}/${id}/`);
 }
 
-export function formatDate(date: Date, lang: 'ko' | 'en', time?: string) {
-  const day = date.toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US', {
+export function formatDate(date: Date, time?: string) {
+  const day = date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
     timeZone: 'UTC',
   });
-  return time ? `${day} ${time}` : day;
+  return time ? `${day}, ${time}` : day;
 }

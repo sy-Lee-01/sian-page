@@ -13,7 +13,7 @@ export function getStaticPaths() {
 
 const { kind } = Astro.props;
 ---
-<Base lang="ko" title={sections[kind].title}>
+<Base lang="en" title={sections[kind].title}>
   <h1>{sections[kind].title}</h1>
   <WritingList kind={kind} />
 </Base>

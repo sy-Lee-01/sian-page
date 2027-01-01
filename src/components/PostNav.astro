@@ -1,0 +1,12 @@
+---
+// 글 맨 아래 이전 글(왼쪽), 다음 글(오른쪽). 한쪽이 없으면 그쪽은 비워 둔다
+interface Item { title: string; href: string }
+interface Props { prev?: Item; next?: Item }
+const { prev, next } = Astro.props;
+---
+{(prev || next) && (
+  <nav class="post-nav" aria-label="Previous and next">
+    {prev && <a class="prev" rel="prev" href={prev.href}><span class="dir"><span class="arrow" aria-hidden="true">←</span> Previous</span><span class="post-title">{prev.title}</span></a>}
+    {next && <a class="next" rel="next" href={next.href}><span class="dir">Next <span class="arrow" aria-hidden="true">→</span></span><span class="post-title">{next.title}</span></a>}
+  </nav>
+)}
